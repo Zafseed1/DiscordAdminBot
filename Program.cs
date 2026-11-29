@@ -1,6 +1,8 @@
-﻿using Discord;
-using Discord.WebSocket;
+﻿using Discord.WebSocket;
+using DiscordBot.Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace DiscordBot
 {
@@ -8,42 +10,18 @@ namespace DiscordBot
     {
         public static async Task Main()
         {
-            IConfigurationBuilder builder = new ConfigurationBuilder()
-                .AddUserSecrets<Program>();
+            HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
-            IConfigurationRoot root = builder.Build();
+            builder.Configuration.AddUserSecrets<Program>();
 
-            string? botToken = root["Discord:Token"];
+            builder.Services.AddSingleton<DiscordSocketClient>();
+            builder.Services.AddHostedService<BotService>();
 
-            if (string.IsNullOrWhiteSpace(botToken))
-            {
-                Console.WriteLine("Token not found");
-                return;
-            }
 
-            DiscordSocketClient client = new();
+            IHost host = builder.Build();
 
-            client.Ready += OnReady;
-            client.Log += OnLogMsg;
-
-            await client.LoginAsync(TokenType.Bot, botToken);
-            await client.StartAsync();
-
-            await Task.Delay(-1);
+            await host.RunAsync();
         }
 
-        private static Task OnReady()
-        {
-            Console.WriteLine("Работаем...");
-
-            return Task.CompletedTask;
-        }
-
-        private static Task OnLogMsg(LogMessage msg)
-        {
-            Console.WriteLine(msg.ToString());
-
-            return Task.CompletedTask;
-        }
     }
 }
