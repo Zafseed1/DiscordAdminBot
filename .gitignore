@@ -1,0 +1,8 @@
+.vs/
+bin/
+obj/
+logs/
+*.db
+*.db-shm
+*.db-wal
+.env
