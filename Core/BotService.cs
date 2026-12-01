@@ -1,30 +1,35 @@
 ﻿using Discord;
 using Discord.WebSocket;
+using DiscordBot.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace DiscordBot.Core
 {
     internal class BotService : IHostedService
     {
         private readonly DiscordSocketClient _client;
-        private readonly IConfiguration _configuration;
         private readonly IHostApplicationLifetime _lifetime;
 
-        public BotService(DiscordSocketClient client, IConfiguration configuration, IHostApplicationLifetime lifetime)
+        private readonly DiscordOptions _options;
+
+        public BotService(DiscordSocketClient client,
+            IHostApplicationLifetime lifetime, 
+            IOptions<DiscordOptions> options)
         {
             _client = client;
-            _configuration = configuration;
             _lifetime = lifetime;
+            _options = options.Value;
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            string? botToken = _configuration["Discord:Token"];
-
             _client.Log += OnLogMessаge;
 
-            if (string.IsNullOrWhiteSpace(botToken))
+            Console.WriteLine(_options.GuildId);
+
+            if (string.IsNullOrWhiteSpace(_options.Token))
             {
                 Console.WriteLine("Bot Token not found...");
 
@@ -32,7 +37,7 @@ namespace DiscordBot.Core
                 return;
             }
 
-            await _client.LoginAsync(TokenType.Bot, botToken);
+            await _client.LoginAsync(TokenType.Bot, _options.Token);
             await _client.StartAsync();
         }
 
