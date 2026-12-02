@@ -5,7 +5,10 @@ using DiscordBot.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Serilog;
+using Serilog.Events;
 
 namespace DiscordBot
 {
@@ -18,12 +21,25 @@ namespace DiscordBot
             DiscordSocketConfig config = new()
             {
                 GatewayIntents = GatewayIntents.Guilds
-                          | GatewayIntents.GuildMembers
+                               | GatewayIntents.GuildMembers
             };
 
             builder.Services.AddSingleton<DiscordSocketClient>(
                     _ => new DiscordSocketClient(config)
                 );
+
+            builder.Services.AddSerilog((services, configuration) =>
+            {
+                configuration
+                    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} " +
+                    "{Level:u4}] {SourceContext} " +
+                    "{Message:lj} {NewLine}{Exception}");
+
+                configuration
+                    .MinimumLevel.Information()
+                    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                    .MinimumLevel.Override("DiscordBot", LogEventLevel.Debug);
+            });
 
             builder.Services.AddHostedService<BotService>();
 
