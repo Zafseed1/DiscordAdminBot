@@ -24,21 +24,29 @@ namespace DiscordBot
                                | GatewayIntents.GuildMembers
             };
 
-            builder.Services.AddSingleton<DiscordSocketClient>(
-                    _ => new DiscordSocketClient(config)
-                );
+            builder.Services.AddSingleton<DiscordSocketClient>(_ => new DiscordSocketClient(config));
 
-            builder.Services.AddSerilog((services, configuration) =>
+            builder.Services.AddSerilog((_, configuration) =>
             {
-                configuration
-                    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} " +
-                    "{Level:u4}] {SourceContext} " +
-                    "{Message:lj} {NewLine}{Exception}");
-
                 configuration
                     .MinimumLevel.Information()
                     .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                     .MinimumLevel.Override("DiscordBot", LogEventLevel.Debug);
+
+                configuration
+                    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} " +
+                        "{Level:u4}] {SourceContext} " +
+                        "{Message:lj} {NewLine}{Exception}",
+                        restrictedToMinimumLevel: LogEventLevel.Information)
+                    .WriteTo.File("logs/log-.txt",
+                        rollingInterval: RollingInterval.Day,
+                        retainedFileCountLimit: 30,
+                        fileSizeLimitBytes: 10 * 1024 * 1024,
+                        rollOnFileSizeLimit: true,
+                        restrictedToMinimumLevel: LogEventLevel.Debug,
+                        outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss}] " +
+                                        "[{Level:u4}] {SourceContext} {Message:lj}" +
+                                        "{NewLine}{Exception}");
             });
 
             builder.Services.AddHostedService<BotService>();
