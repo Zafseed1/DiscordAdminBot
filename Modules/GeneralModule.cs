@@ -1,6 +1,7 @@
 ﻿using Discord;
 using Discord.Interactions;
 using Discord.WebSocket;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace DiscordBot.Modules
@@ -32,7 +33,7 @@ namespace DiscordBot.Modules
                 .WithFooter($"Requested by {Context.User.Username}")
                 .WithColor(Color.Blue);
 
-            if(target is SocketGuildUser guildUser) 
+            if (target is SocketGuildUser guildUser)
             {
                 var roleNames = guildUser.Roles
                     .Where(role => role.Id != guildUser.Guild.EveryoneRole.Id)
@@ -47,6 +48,38 @@ namespace DiscordBot.Modules
                     .AddField("Roles", string.IsNullOrWhiteSpace(rolesText) ? "No roles" : rolesText, true);
 
             }
+
+            Embed embed = embedBuilder.Build();
+
+            await RespondAsync(embed: embed, ephemeral: true);
+        }
+
+        [SlashCommand("serverinfo", "Display server information")]
+        [RequireContext(ContextType.Guild)]
+        public async Task ServerInfoAsync()
+        {
+            EmbedBuilder embedBuilder = new();
+
+            SocketGuild guild = Context.Guild;
+
+            int memnersInGuild = guild.Users.Count;
+            int botsInGuild = guild.Users.Count(user => user.IsBot);
+
+            embedBuilder
+                .WithTitle("Server Information")
+                .WithDescription($"Information about {guild.Name}")
+                .AddField("Server ID", guild.Id, true)
+                .AddField("Owner", guild.Owner?.DisplayName ?? "None", true)
+                .AddField("Created at", guild.CreatedAt.ToString("dd.MM.yyyy"), true)
+                .AddField("Members", guild.MemberCount, true)
+                .AddField("Humans", memnersInGuild - botsInGuild, true)
+                .AddField("Bots", botsInGuild, true)
+                .AddField("Test channels", guild.TextChannels.Count, true)
+                .AddField("Voice channels", guild.VoiceChannels.Count, true)
+                .AddField("Roles", guild.Roles.Count(role => role.Id != guild.EveryoneRole.Id), true)
+                .AddField("Boosts", guild.PremiumSubscriptionCount, true)
+                .WithThumbnailUrl(guild.IconUrl)
+                .WithColor(Color.Blue);
 
             Embed embed = embedBuilder.Build();
 

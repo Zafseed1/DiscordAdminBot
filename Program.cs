@@ -23,7 +23,9 @@ namespace DiscordBot
             DiscordSocketConfig config = new()
             {
                 GatewayIntents = GatewayIntents.Guilds
-                               | GatewayIntents.GuildMembers
+                               | GatewayIntents.GuildMembers,
+
+                AlwaysDownloadUsers = true
             };
 
             builder.Services.AddSingleton<DiscordSocketClient>(_ => new DiscordSocketClient(config));
