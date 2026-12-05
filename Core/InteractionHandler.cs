@@ -39,7 +39,7 @@ namespace DiscordBot.Core
         {
             if (!result.IsSuccess)
             {
-                _logger.LogInformation("Command {CommandName} executed by user {UserId}", command?.Name, context.User.Id);
+                _logger.LogError("{Error}: {ErrorReason}", result.Error, result?.ErrorReason);
             }
             else if (!context.Interaction.HasResponded)
             {
@@ -47,7 +47,7 @@ namespace DiscordBot.Core
             }
             else
             {
-                _logger.LogError("{Error}: {ErrorReason}", result.Error, result?.ErrorReason);
+                _logger.LogInformation("Command {CommandName} executed by user {UserId}", command?.Name, context.User.Id);
             }
 
             return Task.CompletedTask;
