@@ -1,6 +1,6 @@
 ﻿using Discord;
 using Discord.WebSocket;
-using DiscordBot.Configuration;
+using DiscordBot.Options;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -11,20 +11,24 @@ namespace DiscordBot.Core
     {
         private readonly DiscordSocketClient _client;
         private readonly DiscordOptions _options;
+        private readonly InteractionHandler _interactionHandler;
         private readonly ILogger<BotService> _logger;
 
-        public BotService(DiscordSocketClient client, IOptions<DiscordOptions> options, ILogger<BotService> logger)
+        public BotService(DiscordSocketClient client, IOptions<DiscordOptions> options, ILogger<BotService> logger, InteractionHandler interactionHandler)
         {
             _client = client;
             _options = options.Value;
+            _interactionHandler = interactionHandler;
             _logger = logger;
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            _client.Log += OnLogMessаge;
+            _client.Log += OnLogMessage;
 
             _logger.LogInformation("Bot is Starting...");
+
+            await _interactionHandler.InitializeAsync();
 
             await _client.LoginAsync(TokenType.Bot, _options.Token);
             await _client.StartAsync();
@@ -34,11 +38,14 @@ namespace DiscordBot.Core
         {
             _logger.LogInformation("Bot is Shuting down...");
 
+            _interactionHandler.Unsubscribe();
+
             await _client.LogoutAsync();
-            _client.Log -= OnLogMessаge;
+
+            _client.Log -= OnLogMessage;
         }
 
-        private Task OnLogMessаge(LogMessage msg)
+        private Task OnLogMessage(LogMessage msg)
         {
             LogLevel logLevel = msg.Severity switch
             {

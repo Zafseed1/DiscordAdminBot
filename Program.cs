@@ -1,6 +1,6 @@
 ﻿using Discord;
 using Discord.WebSocket;
-using DiscordBot.Configuration;
+using DiscordBot.Options;
 using DiscordBot.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +9,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Events;
+using Discord.Interactions;
+
 
 namespace DiscordBot
 {
@@ -25,10 +27,13 @@ namespace DiscordBot
             };
 
             builder.Services.AddSingleton<DiscordSocketClient>(_ => new DiscordSocketClient(config));
+            builder.Services.AddSingleton<InteractionService>(services => 
+                new InteractionService(services.GetRequiredService<DiscordSocketClient>().Rest));
+            builder.Services.AddSingleton<InteractionHandler>();
 
-            builder.Services.AddSerilog((_, configuration) =>
+            builder.Services.AddSerilog((_, loggerConfiguration) =>
             {
-                configuration
+                loggerConfiguration
                     .ReadFrom.Configuration(builder.Configuration)
                     .Enrich.WithProperty(
                         "Environment",

@@ -1,9 +1,9 @@
-﻿namespace DiscordBot.Configuration
+﻿namespace DiscordBot.Options
 {
     public class DiscordOptions
     {
         public string? Token { get; set; }
-        public ulong? GuildId { get; set; }
+        public ulong GuildId { get; set; }
         public ulong? LogChannelId { get; set; }
         public ulong[] ModeratorRoleIds { get; set; } = [];
 
